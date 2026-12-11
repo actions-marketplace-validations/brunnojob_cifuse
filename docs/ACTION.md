@@ -103,6 +103,6 @@ Do not move untrusted checkout/test execution to `pull_request_target` to obtain
 | JSON artifact absent | Check `output`, the threshold/input result and the upload step condition. |
 | No signals | Inspect original logs; unsupported formats and clean logs both produce no signals. |
 
-Log limits: 100 files / 5 MiB combined; 10 retained locations per group. Source limits: 500 tracked files / 4 MiB combined / 128 KiB per file. Dependency/build directories and symlinks are skipped. Source checks and investigation ranking are heuristic, not a full language server or proof of causality. Best-effort credential redaction is not a secret scanner.
+Log limits: 100 files / 5 MiB combined, with context for up to 10 locations per signature. The job summary groups diagnostics by code or category, then by file. The `groups` output counts signatures for baseline compatibility. Source limits: 500 tracked files / 4 MiB combined / 128 KiB per file. Dependency/build directories and symlinks are skipped. Review the evidence and best-effort redaction before sharing a report.
 
 [Repair and validation CLI](REPAIR.md) · [Limitations](LIMITATIONS.md) · [Security reporting](../SECURITY.md)

@@ -13,5 +13,69 @@ test('rejects malformed and oversized input',()=>{assert.throws(()=>analyze([{na
 test('empty or normal logs are not failures',()=>{assert.equal(scan('All tests passed\n0 errors').summary.groups,0);assert.equal(analyze([]).summary.groups,0);});
 test('strips ANSI control sequences',()=>{assert.equal(redact('\u001b[31mError:\u001b[0m bad'),'Error: bad');});
 test('Markdown escapes untrusted HTML and links',()=>{const md=markdown(scan('Error: <img src=x onerror=alert(1)> [click](https://x)'));assert.ok(!md.includes('<img'));assert.ok(!md.includes('[click]('));});
+
+test('groups diagnostics by explicit code and then by source file without merging signatures', () => {
+  const report = analyze([
+    {name: 'typecheck.log', text: [
+      'src/a.ts(3,2): error TS2322: expected a string',
+      'src/a.ts(4,2): error TS2322: expected a string',
+      'src/b.ts(5,2): error TS2322: expected a number',
+      'src/b.ts(7,2): error TS2307: Cannot find module "./dep"'
+    ].join('\n')},
+    {name: 'other.log', text: 'C:\\checkout\\src\\c.ts:8:2 - error TS2322: expected a URL'}
+  ]);
+
+  assert.equal(report.summary.groups, 4);
+  assert.deepEqual(report.errorGroups.map(group => [group.code, group.count]), [['TS2322', 4], ['TS2307', 1]]);
+  assert.deepEqual(report.errorGroups[0].files.map(file => [file.kind, file.path, file.count]), [
+    ['source', 'src/a.ts', 2], ['source', 'src/b.ts', 1], ['source', 'C:/checkout/src/c.ts', 1]
+  ]);
+  assert.equal(report.findings.at(-2).rule, 'missing-module');
+  assert.deepEqual(report.errorGroups[0].files[0].findings[0].locationIndexes, [0, 1]);
+  const md = markdown(report);
+  assert.equal(md.match(/^## TS2322 · /gm).length, 1);
+  assert.match(md, /### Source file: src\/a\.ts \(2\)[\s\S]*### Source file: src\/b\.ts \(1\)[\s\S]*## TS2307 · /);
+});
+
+test('falls back to the input log when the finding has no source file', () => {
+  const report = analyze([
+    {name: 'first.log', text: 'Error: connect ECONNREFUSED 127.0.0.1:5432\nnpm ERR! code ETARGET\nfatal: failed'},
+    {name: 'second.log', text: 'Error: connect ECONNREFUSED 127.0.0.1:5432\nfatal: other failure'}
+  ]);
+  assert.deepEqual(report.errorGroups.map(group => [group.code, group.rule, group.count]), [
+    ['ECONNREFUSED', 'network-failure', 2], ['ETARGET', 'generic-error', 1], [null, 'generic-error', 2]
+  ]);
+  assert.deepEqual(report.errorGroups[0].files.map(file => [file.kind, file.path]), [['log', 'first.log'], ['log', 'second.log']]);
+  assert.equal(analyze([{name: 'ok.log', text: 'npm info code OK'}]).summary.groups, 0);
+});
+
+test('uses an explicit Rust source span or test file and keeps the original log line', () => {
+  const report = scan('error[E0308]: mismatched types\n  --> src/lib.rs:4:9\nFAIL tests/app.test.ts\nAssertionError: false');
+  assert.deepEqual(report.errorGroups.map(group => group.files.map(file => [file.kind, file.path])), [
+    [['source', 'src/lib.rs']], [['source', 'tests/app.test.ts'], ['log', 'build.log']]
+  ]);
+  assert.equal(report.errorGroups[0].files[0].findings[0].firstLocation.line, 1);
+});
+
+test('counts all files after the context limit and still retains a log location for each', () => {
+  const report = analyze([
+    {name: 'many.log', text: Array(12).fill('ENOSPC').join('\n')},
+    {name: 'later.log', text: 'continuing\nENOSPC'}
+  ]);
+  assert.equal(report.findings[0].locations.length, 10);
+  assert.deepEqual(report.errorGroups[0].files.map(file => [file.path, file.count]), [['many.log', 12], ['later.log', 1]]);
+  assert.deepEqual(report.errorGroups[0].files[1].findings[0].firstLocation, {file: 'later.log', line: 2});
+  assert.match(markdown(report), /- later\.log:2$/m);
+});
+
+test('accepts v1 baselines that only have flat signatures', () => {
+  const previous = scan('ENOSPC');
+  const baseline = {schemaVersion: 1, findings: previous.findings.map(({signature}) => ({signature}))};
+  const report = scan('ENOSPC\nError: connect ECONNREFUSED service', {baseline});
+  assert.equal(report.summary.new, 1);
+  assert.equal(report.findings[0].status, 'existing');
+  assert.equal(report.errorGroups.length, 2);
+});
+
 const samples={'dependency-conflict':'npm ERR! ERESOLVE unable to resolve dependency tree','lockfile-drift':'ERR_PNPM_OUTDATED_LOCKFILE','missing-module':"Cannot find module 'foo'",'type-error':'src/a.ts(1,2): error TS2322: broken','test-failure':'AssertionError: expected true','permission-denied':'EACCES: access denied','network-failure':'ENOTFOUND registry.example','disk-full':'No space left on device','memory-limit':'JavaScript heap out of memory','command-missing':'tool: command not found','timeout':'TimeoutError: wait failed','generic-error':'fatal: unknown problem'};
 for(const rule of rules)test(`recognizes ${rule.id}`,()=>assert.equal(scan(samples[rule.id]).findings[0].rule,rule.id));

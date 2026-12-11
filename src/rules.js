@@ -12,3 +12,21 @@ export const rules = [
   {id:'timeout', match:/TimeoutError|timed out after|exceeded.*timeout|operation timed out/i, title:['Operation timed out','Tempo limite excedido'], hint:['Inspect the operation and its readiness dependencies. Measure duration before raising the timeout; this may be a slow or unavailable service.','Inspecione a operação e seus serviços dependentes. Meça a duração antes de aumentar o timeout; o serviço pode estar lento ou indisponível.']},
   {id:'generic-error', match:/(?:^|\s)(?:error|fatal):|##\[error\]|Process completed with exit code [1-9]/i, title:['Unclassified failure signal','Sinal de falha não classificado'], hint:['Inspect the surrounding log. This fallback preserves evidence but cannot identify the underlying cause.','Inspecione o contexto do log. Esta regra preserva a evidência, mas não identifica a causa.']}
 ];
+
+const codes = {
+  'dependency-conflict': /\b(ERESOLVE)\b/i,
+  'lockfile-drift': /\b(ERR_PNPM_OUTDATED_LOCKFILE)\b/i,
+  'missing-module': /\b((?:ERR_)?MODULE_NOT_FOUND)\b/i,
+  'type-error': /\b(TS\d{4,5}):/i,
+  'permission-denied': /\b(EACCES)\b/i,
+  'network-failure': /\b(ECONNREFUSED|ECONNRESET|ENOTFOUND|EAI_AGAIN|ETIMEDOUT)\b/i,
+  'disk-full': /\b(ENOSPC)\b/i
+};
+
+export function errorCode(rule, line) {
+  const compiler = /\berror\s+(TS\d{4,5}):|\berror\[(E\d{4})\]/i.exec(line);
+  const npm = /^(?:##\[error\]\s*)?npm\s+(?:ERR!|error)\s+code\s+([A-Z][A-Z0-9_]+)$/i.exec(line);
+  const code = compiler?.[1] ?? compiler?.[2] ?? npm?.[1] ?? codes[rule]?.exec(line)?.[1];
+  if (code) return code.toUpperCase();
+  return rule === 'type-error' ? /\b(?:mypy|pyright)\b.*error:.*\[([a-z][\w-]*)\]\s*$/i.exec(line)?.[1] ?? null : null;
+}

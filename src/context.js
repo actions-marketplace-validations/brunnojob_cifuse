@@ -1,14 +1,7 @@
 // Shared, filesystem-free enrichment for CLI, Action and browser.
 import {redact} from './engine.js';
-export function sourceLocations(text) {
-  const found=[];
-  for(const match of text.matchAll(/(?:File "([^"\n]+)", line (\d+)|((?:[A-Za-z]:[\\/])?[\w@.\/\\-]+\.[\w]+)(?::(\d+)(?::(\d+))?|\((\d+)(?:,(\d+))?\)))/g)) {
-    const path=(match[1]||match[3]).replaceAll('\\','/').replace(/^\.\//,'');
-    if(path.startsWith('/')||path.includes('../')||/^[A-Za-z]:/.test(path))continue;
-    found.push({path,line:Number(match[2]||match[4]||match[6]),column:Number(match[5]||match[7])||null});
-  }
-  return found;
-}
+import {sourceLocations} from './locations.js';
+export {sourceLocations} from './locations.js';
 export function inspectImports(files) {
   const paths=Object.keys(files),diagnostics=[];
   for(const [path,text] of Object.entries(files)) {
@@ -26,6 +19,34 @@ export function inspectImports(files) {
   }
   return diagnostics;
 }
+
+function likelyCause(finding, t) {
+  if (finding.rule === 'lockfile-drift' && /^(?:##\[error\]\s*)?ERR_PNPM_OUTDATED_LOCKFILE(?:\s|:|$)/.test(finding.evidence)) {
+    return {
+      kind: 'pnpm-lockfile-drift',
+      explanation: t('pnpm reported that the frozen lockfile is out of date. Check it against the manifests used by CI.',
+        'O pnpm informou que o lockfile congelado está desatualizado. Compare-o com os manifestos usados no CI.')
+    };
+  }
+  if (finding.rule !== 'missing-module') return;
+
+  const specifier = /^(?:##\[error\]\s*)?(?:Error:\s*)?(?:Cannot find module|Cannot find package|Can't resolve)\s+['"](\.[^'"]+)['"]/.exec(finding.evidence)?.[1];
+  if (!specifier) return;
+  const reported = sourceLocations(finding.evidence, {diagnosticOnly: true});
+  const matches = finding.codeDiagnostics.filter(diagnostic =>
+    diagnostic.specifier === specifier && diagnostic.status === 'case-mismatch' &&
+    reported.some(location => location.path === diagnostic.path && location.line === diagnostic.line) &&
+    finding.codeLocations.some(location => location.verified && location.path === diagnostic.path && location.line === diagnostic.line)
+  );
+  if (matches.length !== 1) return;
+  const [match] = matches;
+  return {
+    kind: 'relative-import-case',
+    explanation: t('The reported import at ' + match.path + ':' + match.line + ' differs in case from ' + match.candidates[0] + '.',
+      'O import indicado em ' + match.path + ':' + match.line + ' difere nas maiúsculas e minúsculas de ' + match.candidates[0] + '.')
+  };
+}
+
 export function enrich(report,files={}, {repository,commit}={}) {
   const pt=report.lang==='pt-BR',t=(en,br)=>pt?br:en;
   let pkg;try{pkg=JSON.parse(files['package.json']||'{}');}catch{}
@@ -48,10 +69,20 @@ export function enrich(report,files={}, {repository,commit}={}) {
       if(match&&!match[1].startsWith('.')){const name=match[1].startsWith('@')?match[1].split('/').slice(0,2).join('/'):match[1].split('/')[0];const version=pkg.dependencies?.[name]||pkg.devDependencies?.[name]||pkg.peerDependencies?.[name]||null;f.dependency={name,declared:!!version,version:version?redact(version):null};f.diagnosis.checks.push(t(`Dependency ${name}: ${version?'declared as '+redact(version):'not declared in the supplied package.json'}. Check workspace and installation steps.`,`Dependência ${name}: ${version?'declarada como '+redact(version):'não declarada no package.json fornecido'}. Verifique workspace e instalação.`));}
     }
     if(f.rule==='missing-module')f.diagnosis.checks.push(t('Check import casing against tracked files; Linux paths are case sensitive.','Compare maiúsculas/minúsculas do import com os arquivos versionados; caminhos no Linux diferenciam caixa.'));
+    const cause = likelyCause(f, t);
+    if (cause) f.diagnosis.rootCause = {...cause, explanation: redact(cause.explanation)};
   }
-  const candidates=report.findings.filter(f=>!['generic-error','test-failure'].includes(f.rule));
-  const first=candidates[0]||report.findings[0];
-  report.investigation={primarySignature:first?.signature||null,confidence:'heuristic',explanation:t('First specific diagnostic is the investigation starting point, not a proven cause. Later exit-status messages may be consequences.','O primeiro diagnóstico específico é o ponto de partida, não uma causa comprovada. Mensagens posteriores de saída podem ser consequências.')};
-  for(const f of report.findings)f.role=f===first?'investigate-first':f.rule==='generic-error'&&/exit code|Process completed/.test(f.evidence)?'possible-consequence':'independent-or-related';
+  const candidates = report.findings.filter(f => f.diagnosis.rootCause);
+  const first = candidates.length === 1 ? candidates[0] : null;
+  report.investigation = {
+    primarySignature: first?.signature ?? null,
+    confidence: first ? 'strong-pattern' : 'none',
+    explanation: first
+      ? t('One diagnostic has a likely cause backed by direct evidence. Check the other diagnostics independently.',
+        'Um diagnóstico tem uma causa provável com evidência direta. Verifique os demais de forma independente.')
+      : t('Review each diagnostic with its evidence and suggested checks.',
+        'Revise cada diagnóstico junto das evidências e das verificações sugeridas.')
+  };
+  for (const f of report.findings) f.role = f === first ? 'investigate-first' : 'independent-or-related';
   return report;
 }

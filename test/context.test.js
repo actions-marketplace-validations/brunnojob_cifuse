@@ -14,9 +14,43 @@ test('verifies source snippets, commit links and separate log evidence',()=>{
 test('missing source or invalid line never becomes a verified link',()=>{
  const r=enrich(scan('src/a.ts:99: error TS2322: bad'),{'src/a.ts':'a'},{repository:'a/b',commit:'a'.repeat(40)});assert.equal(r.findings[0].codeLocations[0].verified,false);assert.equal(r.findings[0].codeLocations[0].url,null);
 });
-test('prioritization identifies evidence without claiming causality',()=>{
- const r=enrich(scan('ENOTFOUND service\nFAIL test/auth\nProcess completed with exit code 1'));
- assert.equal(r.findings[0].role,'investigate-first');assert.equal(r.findings.at(-1).role,'possible-consequence');assert.equal(r.investigation.confidence,'heuristic');
+test('keeps order and exit wrappers from predicting a cause', () => {
+  for (const text of [
+    'ENOTFOUND service\nFAIL test/auth\nProcess completed with exit code 1',
+    'Error: previous output mentioned ERR_PNPM_OUTDATED_LOCKFILE\nProcess completed with exit code 1',
+    'Process completed with exit code 1'
+  ]) {
+    const report = enrich(scan(text));
+    assert.equal(report.investigation.primarySignature, null);
+    assert.equal(report.investigation.confidence, 'none');
+    assert.ok(report.findings.every(finding => !finding.diagnosis.rootCause));
+    assert.doesNotMatch(markdown(report), /Likely cause/);
+  }
+});
+
+test('shows a likely cause on the explicit pnpm diagnostic and leaves exit wrappers independent', () => {
+  const report = enrich(analyze([{name: 'build.log', text: 'Process completed with exit code 1\n ERR_PNPM_OUTDATED_LOCKFILE  Cannot install with frozen-lockfile'}], {lang: 'pt-BR'}));
+  const [wrapper, lockfile] = report.findings;
+  assert.equal(wrapper.role, 'independent-or-related');
+  assert.equal(wrapper.diagnosis.rootCause, undefined);
+  assert.equal(lockfile.diagnosis.rootCause.kind, 'pnpm-lockfile-drift');
+  assert.equal(report.investigation.primarySignature, lockfile.signature);
+  assert.match(markdown(report), /Causa provável/);
+});
+
+test('requires a unique casing mismatch on the verified line named by the diagnostic', () => {
+  const files = {'src/main.js': "import {n} from './utils.js';", 'src/Utils.js': 'export const n=1;'};
+  const withoutLocation = "Error: Cannot find module './utils.js'";
+  const precise = withoutLocation + ' imported from src/main.js:1:1';
+  assert.equal(enrich(scan(precise), files).findings[0].diagnosis.rootCause.kind, 'relative-import-case');
+  for (const [log, source] of [
+    [withoutLocation, files],
+    [precise.replace(':1:1', ':2:1'), files],
+    [precise, {...files, 'src/UTILS.js': 'export const n=2;'}],
+    [precise, {}]
+  ]) {
+    assert.equal(enrich(scan(log), source).findings[0].diagnosis.rootCause, undefined);
+  }
 });
 test('source snippets and config values are redacted',()=>{
  const r=enrich(scan('src/a.ts:1: error TS2322: bad'),{'src/a.ts':'const TOKEN="veryprivate";','package.json':'{"packageManager":"TOKEN=veryprivate"}'});assert.ok(!JSON.stringify(r).includes('veryprivate'));

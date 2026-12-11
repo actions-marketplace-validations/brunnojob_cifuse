@@ -41,9 +41,9 @@ npx --yes github:brunnojob/cifuse next.log --baseline report.json --fail-on new
 
 ## What it actually does
 
-The included illustrative fixture contains 8 matching lines grouped into 5 signals. Open the workbench and click **Load example**, or run `npm run demo`. Expand any result to inspect its original context.
+The example groups eight matching lines by code or category, then by file. Open the workbench and click **Load example**, or run `npm run demo`. The `TS2322` group shows two source files and three occurrences. Expand a result to inspect its original log context.
 
-CIFuse combines deterministic patterns with bounded source inspection. It suggests an investigation starting point and identifies possible exit-status consequences; neither proves causality. Supported import-casing repairs can be validated against an explicit test command. It does not identify flaky tests or replace your test exit status. Compared with `grep`, it adds grouping, source locations, baseline comparison and portable reports. Compared with an LLM tool, it needs no model or external log submission. See [design and tradeoffs](docs/ARCHITECTURE.md).
+CIFuse combines deterministic patterns with bounded source inspection. It labels a **likely cause** when a diagnostic directly reports an outdated pnpm lockfile or supplied source confirms a unique import casing mismatch at the reported line. Independent failures and exit-status wrappers remain visible for investigation. Supported import-casing repairs can be validated against an explicit test command. See [design and tradeoffs](docs/ARCHITECTURE.md).
 
 ## Analyze code and validate a repair
 
@@ -132,7 +132,7 @@ cat build.log | node bin/cifuse.js - --format json
 node bin/cifuse.js build.log --fail-on findings
 ```
 
-Exit codes: **0** analysis completed, **1** selected threshold matched, **2** invalid arguments or input. Default behavior is reporting only. Explicit validation or repair returns 1 if validation fails or the repair is not validated. Limits: 100 files / 5 MiB combined, 10 retained locations per group. Analysis uses in-memory text logs, not ZIP archives. Large or compressed logs must be split or decoded first.
+Exit codes: **0** analysis completed, **1** selected threshold matched, **2** invalid arguments or input. Default behavior is reporting only. Explicit validation or repair returns 1 if validation fails or the repair is not validated. Limits: 100 files / 5 MiB combined, with context retained for up to 10 locations per signature. File counts include every occurrence. Analysis uses in-memory text logs, not ZIP archives. Large or compressed logs must be split or decoded first.
 
 ## Run and contribute
 

@@ -21,13 +21,13 @@ npx --yes github:brunnojob/cifuse build.log --format json > anterior.json
 npx --yes github:brunnojob/cifuse novo.log --baseline anterior.json --fail-on new
 ```
 
-- Agrupa diagnósticos repetidos com contagem, arquivo, linha e contexto.
+- Agrupa diagnósticos por código ou categoria e depois por arquivo. A contagem inclui todas as ocorrências.
 - Reconhece 12 famílias de padrões de compilação, dependências, testes e infraestrutura.
 - Compara assinaturas novas, existentes e resolvidas entre relatórios.
 - Exporta JSON e Markdown, com interface e relatórios em inglês ou PT-BR.
 - Funciona offline após carregar, sem backend, conta ou chave de IA.
 
-O relatório contém padrões reconhecidos e sugestões de investigação, não causas comprovadas. A análise de código verifica localizações, imports relativos JS/TS e declarações de dependências. A correção automática suporta imports com maiúsculas/minúsculas incorretas e exige teste falhando antes e passando depois. Não identifica testes instáveis. Oculta credenciais comuns por melhor esforço; revise os relatórios antes de compartilhar. Nenhum sinal encontrado não significa que o build passou.
+O relatório indica **causa provável** quando o pnpm informa diretamente que o lockfile está desatualizado ou quando o código fornecido confirma uma diferença única de maiúsculas e minúsculas no import da linha indicada. Os demais diagnósticos incluem evidências e sugestões de investigação. A correção automática de imports exige teste falhando antes e passando depois. A ocultação de credenciais comuns é parcial. Revise os relatórios antes de compartilhar.
 
 ## Análise de código e correção validada
 
@@ -45,7 +45,7 @@ A correção usa um worktree temporário do Git e preserva o checkout original. 
 
 `npm run benchmark` mede um pequeno conjunto de saídas reais de comandos Node executados intencionalmente com falhas, mais controles de sucesso. Não representa precisão geral nem economia comprovada de tempo.
 
-Limites: até 100 arquivos e 5 MiB no total, com até 10 localizações por grupo. Códigos de saída: 0 para conclusão, 1 para o limite selecionado e 2 para erro de entrada. Sem opções de validação/correção ou `--fail-on`, apenas gera o relatório. Validação com falha ou correção não validada retorna 1.
+Limites: até 100 arquivos e 5 MiB no total, com contexto de até 10 localizações por assinatura. Códigos de saída: 0 para conclusão, 1 para o limite selecionado e 2 para erro de entrada. Sem opções de validação/correção ou `--fail-on`, apenas gera o relatório. Validação com falha ou correção não validada retorna 1.
 
 A integração reutilizável com GitHub Actions está no [README em inglês](README.md#github-action). Use `lang: pt-BR` para o resumo traduzido. A demonstração incluída é ilustrativa, não um benchmark nem resultado medido em um projeto de terceiros.
 

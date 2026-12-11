@@ -14,7 +14,12 @@ test('Action emits counts and nested JSON artifact even when threshold fails',as
  const dir=await mkdtemp(join(tmpdir(),'cifuse-'));try{
  const output=join(dir,'nested','report.json'),summary=join(dir,'summary'),stepOutput=join(dir,'outputs');
  const r=spawnSync(process.execPath,['src/action.js'],{env:{...process.env,CIFUSE_LOG:'examples/build.log',CIFUSE_RUN:'',CIFUSE_FAIL_ON:'findings',CIFUSE_OUTPUT:output,GITHUB_STEP_SUMMARY:summary,GITHUB_OUTPUT:stepOutput},encoding:'utf8'});
- assert.equal(r.status,1);assert.equal(JSON.parse(await readFile(output,'utf8')).summary.groups,5);assert.match(await readFile(stepOutput,'utf8'),/groups=5\nsignals=8\nnew=\nresolved=\n/);assert.match(await readFile(summary,'utf8'),/failure report/);
+ assert.equal(r.status,1);
+ const report=JSON.parse(await readFile(output,'utf8'));
+ assert.equal(report.summary.groups,6);
+ assert.equal(report.errorGroups.length,4);
+ assert.match(await readFile(stepOutput,'utf8'),/groups=6\nsignals=8\nnew=\nresolved=\n/);
+ assert.match(await readFile(summary,'utf8'),/## TS2322 · [^\n]+ \(3\)[\s\S]*### Source file: src\/api\.ts \(2\)[\s\S]*### Source file: src\/worker\.ts \(1\)/);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
 test('Action rejects conflicting sources and invalid comment settings',()=>{

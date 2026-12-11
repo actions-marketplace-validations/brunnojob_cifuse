@@ -2,7 +2,7 @@ import {enrich} from './src/context.js';
 import {analyze,markdown,MAX_BYTES} from './src/engine.js';
 const $=id=>document.getElementById(id);
 const translations={
-source:'Código-fonte',eyebrow:'OPEN SOURCE / OFFLINE POR PRINCÍPIO',headline:'Menos tempo nos logs.<br><em>Mais entregas.</em>',intro:'Seu build falhou. Sua próxima hora não precisa.<br>Transforme logs extensos de CI em sinais agrupados, evidências exatas e um plano de investigação.',try:'Abrir bancada ↘',add:'Adicionar ao GitHub Actions →',trait1:'Sem chaves de API',trait2:'Sem upload de logs',trait3:'Sem dependências de execução',copy:'Copiar',workspace:'01 / BANCADA DE INVESTIGAÇÃO',worktitle:'Encontre por onde começar.',local:'● Processado no seu dispositivo',input:'Log de build',sample:'Carregar exemplo',paste:'Cole seu log de build',upload:'Escolher arquivos de log',limit:'5 MiB no total · até 100 arquivos',compare:'Comparar com relatório anterior',baseline:'Relatório JSON anterior do CIFuse',clearBaseline:'Remover referência',analyze:'Analisar log →',privacy:'Os logs ficam na memória. Credenciais comuns são ocultadas nos relatórios, mas a proteção é parcial. Revise os arquivos antes de compartilhar.',report:'Relatório de investigação',ready:'Pronto',emptyTitle:'O sinal está aí.',empty:'Carregue o exemplo ou adicione um log para encontrar padrões de falha.',clear:'Limpar sessão',f1:'Evidências antes de suposições.',f1p:'Cada sinal indica arquivo e linha. As sugestões orientam a investigação; não comprovam a causa raiz.',f2:'Pare de ler o mesmo erro.',f2p:'Diagnósticos repetidos viram grupos com contagem de ocorrências. Compare relatórios JSON para encontrar assinaturas novas e resolvidas.',f3:'Um motor. Três formas de usar.',f3p:'Navegador, CLI e GitHub Action reutilizável usam as mesmas regras determinísticas. Sem modelo, conta ou backend.',community:'DESENVOLVIDO ABERTAMENTE',contribute:'Seu erro de build também cabe aqui.',contributeP:'Melhore uma regra, contribua com um log sem dados sensíveis ou mostre onde o relatório deixou passar uma evidência.',issue:'Enviar feedback →',footer:'Feito para o momento depois do check vermelho.',codeUpload:'Pasta de código e configuração (opcional, local)',codeHelp:'Até 500 arquivos / 4 MiB; 128 KiB por arquivo. node_modules, dist e .git são ignorados. Testes e correções são executados pela CLI.',limits:'Escopo e limitações'};
+source:'Código-fonte',eyebrow:'OPEN SOURCE / OFFLINE POR PRINCÍPIO',headline:'Menos tempo nos logs.<br><em>Mais entregas.</em>',intro:'Seu build falhou. Sua próxima hora não precisa.<br>Transforme logs extensos de CI em sinais agrupados, evidências exatas e um plano de investigação.',try:'Abrir bancada ↘',add:'Adicionar ao GitHub Actions →',trait1:'Sem chaves de API',trait2:'Sem upload de logs',trait3:'Sem dependências de execução',copy:'Copiar',workspace:'01 / BANCADA DE INVESTIGAÇÃO',worktitle:'Encontre por onde começar.',local:'● Processado no seu dispositivo',input:'Log de build',sample:'Carregar exemplo',paste:'Cole seu log de build',upload:'Escolher arquivos de log',limit:'5 MiB no total · até 100 arquivos',compare:'Comparar com relatório anterior',baseline:'Relatório JSON anterior do CIFuse',clearBaseline:'Remover referência',analyze:'Analisar log →',privacy:'Os logs ficam na memória. Credenciais comuns são ocultadas nos relatórios, mas a proteção é parcial. Revise os arquivos antes de compartilhar.',report:'Relatório de investigação',ready:'Pronto',emptyTitle:'O sinal está aí.',empty:'Carregue o exemplo ou adicione um log para encontrar padrões de falha.',clear:'Limpar sessão',f1:'Evidências antes de suposições.',f1p:'Cada sinal indica arquivo e linha. As sugestões orientam a investigação; não comprovam a causa raiz.',f2:'Pare de ler o mesmo erro.',f2p:'Revise os erros por código e depois por arquivo. Compare relatórios JSON para encontrar assinaturas novas e resolvidas.',f3:'Um motor. Três formas de usar.',f3p:'Navegador, CLI e GitHub Action reutilizável usam as mesmas regras determinísticas. Sem modelo, conta ou backend.',community:'DESENVOLVIDO ABERTAMENTE',contribute:'Seu erro de build também cabe aqui.',contributeP:'Melhore uma regra, contribua com um log sem dados sensíveis ou mostre onde o relatório deixou passar uma evidência.',issue:'Enviar feedback →',footer:'Feito para o momento depois do check vermelho.',codeUpload:'Pasta de código e configuração (opcional, local)',codeHelp:'Até 500 arquivos / 4 MiB; 128 KiB por arquivo. node_modules, dist e .git são ignorados. Testes e correções são executados pela CLI.',limits:'Escopo e limitações'};
 const originals=new Map([...document.querySelectorAll('[data-i18n]')].map(el=>[el,el.innerHTML]));
 let lang='en',sources=[],baseline,report,codeFiles={};
 try{lang=localStorage.getItem('cifuse.language')==='pt-BR'?'pt-BR':'en';}catch{}
@@ -12,12 +12,75 @@ const t=(en,pt)=>lang==='en'?en:pt;
 const node=(tag,text,className)=>{const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;return el;};
 function error(e){$('results').replaceChildren(node('p',e.message,'error'));$('state').textContent=t('Input error','Erro de entrada');report=undefined;document.querySelector('.exports').hidden=true;}
 function run(){try{const input=sources.length?sources:[{name:'pasted.log',text:$('log').value}];if(!input.some(s=>s.text.trim()))throw Error(t('Add a log first.','Adicione um log primeiro.'));report=enrich(analyze(input,{lang,baseline}),codeFiles);render();}catch(e){error(e);}}
-function render(){const root=$('results');root.replaceChildren();$('state').textContent=t('Analysis complete','Análise concluída');const s=report.summary;root.append(node('div',`${s.groups} ${t('groups','grupos')} / ${s.signals} ${t('signals','sinais')} / ${s.lines} ${t('lines','linhas')}`,'stats'));if(baseline)root.append(node('p',`${s.new} ${t('new','novos')} · ${s.resolved} ${t('resolved signatures','assinaturas resolvidas')}`,'stats'));root.append(node('p',t('Pattern matches, not a proven root cause. No signals does not prove success.','Correspondências de padrões, não uma causa comprovada. Nenhum sinal não comprova sucesso.'),'notice'));for(const f of report.findings){const card=node('article','','finding');const heading=node('h4',f.title);heading.append(node('span',`×${f.count}${baseline?' · '+t(f.status,f.status==='new'?'novo':'existente'):''}`));card.append(heading,node('code',f.evidence),node('p',f.hint));
-if(f.role==='investigate-first')card.append(node('p',t('Investigate first — heuristic, not a proven cause.','Investigue primeiro — heurística, não causa comprovada.'),'notice'));
-for(const d of f.codeDiagnostics||[])card.append(node('p',`${d.path}:${d.line}: ${d.specifier} → ${d.candidates.join(', ')||t('unresolved in supplied files','não resolvido nos arquivos fornecidos')}`));
-for(const check of f.diagnosis?.checks.slice(1)||[])card.append(node('p',check));
-for(const l of f.codeLocations||[]){const d=node('details','');d.append(node('summary',`${t('Code','Código')}: ${l.path}:${l.line} · ${l.verified?t('verified','verificado'):t('file not supplied or invalid line','arquivo não fornecido ou linha inválida')}`),node('pre',l.snippet.map(s=>`${s.line}: ${s.text}`).join('\n')));card.append(d);}
-for(const l of f.locations){card.append(node('div',`${l.file}:${l.line}`,'location'));const d=node('details','');d.append(node('summary',t('Show context','Mostrar contexto')),node('pre',l.context.join('\n')));card.append(d);}root.append(card);}if(!s.groups)root.append(node('p',t('No known failure patterns found. Inspect the original log for unsupported errors.','Nenhum padrão conhecido encontrado. Inspecione o log original para erros não suportados.')));document.querySelector('.exports').hidden=false;}
+function renderFinding(finding, file, entry) {
+  const card = node('article', '', 'finding');
+  const status = baseline ? ' · ' + t(finding.status, finding.status === 'new' ? 'novo' : 'existente') : '';
+  card.append(node('p', `×${entry.count}${status}`, 'diagnostic-count'), node('code', finding.evidence), node('p', finding.hint));
+  if (finding.diagnosis?.rootCause) {
+    const cause = node('p', '', 'likely-cause');
+    cause.append(node('strong', t('Likely cause', 'Causa provável')), ' · ' + finding.diagnosis.rootCause.explanation);
+    card.append(cause);
+  }
+  for (const diagnostic of finding.codeDiagnostics || []) {
+    if (file.kind === 'source' && file.path !== diagnostic.path) continue;
+    card.append(node('p', `${diagnostic.path}:${diagnostic.line}: ${diagnostic.specifier} → ${diagnostic.candidates.join(', ') || t('unresolved in supplied files', 'não resolvido nos arquivos fornecidos')}`));
+  }
+  for (const check of finding.diagnosis?.checks.slice(1) || []) card.append(node('p', check));
+  for (const location of finding.codeLocations || []) {
+    if (file.kind === 'source' && file.path !== location.path) continue;
+    const detail = node('details', '');
+    const verified = location.verified ? t('verified', 'verificado') : t('file not supplied or invalid line', 'arquivo não fornecido ou linha inválida');
+    detail.append(node('summary', `${t('Code', 'Código')}: ${location.path}:${location.line} · ${verified}`),
+      node('pre', location.snippet.map(line => `${line.line}: ${line.text}`).join('\n')));
+    card.append(detail);
+  }
+  const retained = entry.locationIndexes.map(index => finding.locations[index]);
+  for (const location of retained.length ? retained : [entry.firstLocation]) {
+    card.append(node('div', `${location.file}:${location.line}`, 'location'));
+    if (location.context) {
+      const detail = node('details', '');
+      detail.append(node('summary', t('Show context', 'Mostrar contexto')), node('pre', location.context.join('\n')));
+      card.append(detail);
+    }
+  }
+  return card;
+}
+
+function render() {
+  const root = $('results');
+  root.replaceChildren();
+  $('state').textContent = t('Analysis complete', 'Análise concluída');
+  const stats = report.summary;
+  root.append(node('div', `${report.errorGroups.length} ${t('groups', 'grupos')} / ${stats.groups} ${t('signatures', 'assinaturas')} / ${stats.signals} ${t('signals', 'sinais')} / ${stats.lines} ${t('lines', 'linhas')}`, 'stats'));
+  if (baseline) root.append(node('p', `${stats.new} ${t('new', 'novos')} · ${stats.resolved} ${t('resolved signatures', 'assinaturas resolvidas')}`, 'stats'));
+  root.append(node('p', t('A quiet report does not prove a successful build.', 'A ausência de sinais não comprova sucesso.'), 'notice'));
+
+  const findings = new Map(report.findings.map(finding => [finding.signature, finding]));
+  for (const group of report.errorGroups) {
+    const details = node('details', '', 'error-group');
+    details.open = true;
+    const title = group.code ? `${group.code} · ${group.title}` : group.title;
+    details.append(groupSummary(title, group.count));
+    for (const file of group.files) {
+      const fileDetails = node('details', '', 'file-group');
+      fileDetails.open = true;
+      const label = file.kind === 'source' ? t('Source file', 'Arquivo') : 'Log';
+      fileDetails.append(groupSummary(`${label}: ${file.path}`, file.count));
+      for (const entry of file.findings) fileDetails.append(renderFinding(findings.get(entry.signature), file, entry));
+      details.append(fileDetails);
+    }
+    root.append(details);
+  }
+  if (!stats.signals) root.append(node('p', t('No known failure patterns found. Inspect the original log for unsupported errors.', 'Nenhum padrão conhecido encontrado. Inspecione o log original para erros não suportados.')));
+  document.querySelector('.exports').hidden = false;
+}
+
+function groupSummary(title, count) {
+  const summary = node('summary', '');
+  summary.append(node('span', title, 'group-title'), node('span', `×${count}`, 'group-count'));
+  return summary;
+}
+
 $('code-files').onchange=async()=>{try{
  const selected=[...$('code-files').files].map(f=>({file:f,path:(f.webkitRelativePath||f.name).replace(/^[^/]+\//,'')})).filter(({file,path})=>file.size<=128*1024&&/\.(?:[cm]?[jt]sx?|py|rs|go|c|cpp|h|cs|json|ya?ml)$/.test(path)&&!/(^|\/)(node_modules|vendor|dist|\.git)\//.test(path)&&!/(?:^|\/)(?:package-lock|pnpm-lock|yarn\.lock)/.test(path));
  if(selected.length>500||selected.reduce((n,{file})=>n+file.size,0)>4*1024*1024)throw Error(t('Source limit: 500 files / 4 MiB.','Limite de código: 500 arquivos / 4 MiB.'));
@@ -32,7 +95,7 @@ $('clear-baseline').onclick=()=>{baseline=undefined;$('baseline').value='';if(re
 const sample=`Starting build (illustrative fixture)
 src/api.ts(12,7): error TS2322: Type 'string' is not assignable to type 'number'.
 src/api.ts(12,7): error TS2322: Type 'string' is not assignable to type 'number'.
-Error: connect ECONNREFUSED 127.0.0.1:5432
+src/worker.ts(26,4): error TS2322: Type 'boolean' is not assignable to type 'number'.
 Error: connect ECONNREFUSED 127.0.0.1:5432
 Error: connect ECONNREFUSED 127.0.0.1:5432
 FAIL tests/auth.test.ts

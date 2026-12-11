@@ -2,6 +2,8 @@
 
 `src/rules.js` contains ordered patterns and English/Portuguese messages. `src/engine.js` validates bounded input, strips ANSI sequences, redacts common secrets, classifies individual lines, groups signatures, compares a baseline, and serializes Markdown. It has no Node-specific imports.
 
+Browser and Markdown reports show code groups, with rule categories used when a line has no recognized code. Inside each group, diagnostics are organized by the reported source file or the log file that supplied the line. JSON `errorGroups` exposes that hierarchy with occurrence counts and references to the flat `findings` by signature. Each reference carries its first log location and indexes into the retained locations of that finding. `schemaVersion`, flat `findings`, `summary.groups` and the Action `groups` output retain their signature-based meanings. Baselines only require the existing flat signatures.
+
 `bin/cifuse.js` handles bounded file/stdin input, arguments and exit codes. `src/action.js` forwards arguments without shell interpolation and appends CLI output to the GitHub job summary. `site/app.js` uses the same engine and creates evidence DOM nodes with textContent. The only innerHTML updates are trusted, bundled interface translations.
 
 `npm run build` copies the website and shared engine into `dist/`. GitHub Pages publishes only that directory after tests pass. CI tests Node 22/24 across Linux, macOS and Windows, plus the composite Action on Linux. No install step or lockfile is needed because there are no dependencies.
