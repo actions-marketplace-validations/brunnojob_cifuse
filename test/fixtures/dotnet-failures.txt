@@ -1,0 +1,39 @@
+$ dotnet build Shop.sln
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/home/runner/work/shop/shop/src/Order.cs(3,7): error CS0246: The type or namespace name 'Payments' could not be found (are you missing a using directive or an assembly reference?) [/home/runner/work/shop/shop/src/Shop.csproj]
+/home/runner/work/shop/shop/src/Cart.cs(10,17): error CS0103: The name 'price' does not exist in the current context [/home/runner/work/shop/shop/src/Shop.csproj]
+/home/runner/work/shop/shop/src/Cart.cs(7,13): warning CS0168: The variable 'total' is declared but never used [/home/runner/work/shop/shop/src/Shop.csproj]
+/home/runner/work/shop/shop/src/Order.cs(21,9): error CS0103: The name 'price' does not exist in the current context [/home/runner/work/shop/shop/src/Shop.csproj]
+
+Build FAILED.
+
+/home/runner/work/shop/shop/src/Cart.cs(7,13): warning CS0168: The variable 'total' is declared but never used [/home/runner/work/shop/shop/src/Shop.csproj]
+/home/runner/work/shop/shop/src/Order.cs(3,7): error CS0246: The type or namespace name 'Payments' could not be found (are you missing a using directive or an assembly reference?) [/home/runner/work/shop/shop/src/Shop.csproj]
+/home/runner/work/shop/shop/src/Cart.cs(10,17): error CS0103: The name 'price' does not exist in the current context [/home/runner/work/shop/shop/src/Shop.csproj]
+/home/runner/work/shop/shop/src/Order.cs(21,9): error CS0103: The name 'price' does not exist in the current context [/home/runner/work/shop/shop/src/Shop.csproj]
+    1 Warning(s)
+    3 Error(s)
+
+Time Elapsed 00:00:04.12
+$ dotnet test Tax.Tests
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.41]     Tax.Tests.RateTests.AppliesDiscount [FAIL]
+  Failed Tax.Tests.RateTests.AppliesDiscount [12 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 90
+Actual:   100
+  Stack Trace:
+     at Tax.Tests.RateTests.AppliesDiscount() in /home/runner/work/shop/shop/tests/RateTests.cs:line 14
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+  Passed Tax.Tests.RateTests.ReadsRate [1 ms]
+  Failed Tax.Tests.RateTests.Rounds(amount: 1.5) [< 1 ms]
+  Error Message:
+   System.InvalidOperationException : Rate table is empty
+  Stack Trace:
+     at Tax.Rates.Find(String region) in /home/runner/work/shop/shop/src/Rates.cs:line 31
+   at Tax.Tests.RateTests.Rounds(Double amount) in /home/runner/work/shop/shop/tests/RateTests.cs:line 22
+
+Failed!  - Failed:     2, Passed:     1, Skipped:     0, Total:     3, Duration: 25 ms - Tax.Tests.dll (net8.0)

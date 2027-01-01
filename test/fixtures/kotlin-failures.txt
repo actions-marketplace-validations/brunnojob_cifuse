@@ -1,0 +1,10 @@
+> Task :core:compileKotlin UP-TO-DATE
+> Task :app:compileKotlin
+e: file:///workspace/app/src/main/kotlin/Main.kt:12:5 Unresolved reference: missingHelper
+e: file:///workspace/app/src/main/kotlin/Service.kt:42:9: Type mismatch: inferred type is String but Int was expected
+w: file:///workspace/app/src/main/kotlin/Main.kt:3:5 Variable 'unused' is never used
+> Task :app:compileKotlin FAILED
+> Task :worker:compileTestKotlin
+e: file:///workspace/worker/src/test/kotlin/WorkerTest.kt:18:7 Unresolved reference: missingHelper
+> Task :worker:compileTestKotlin FAILED
+> Task :app:test FAILED

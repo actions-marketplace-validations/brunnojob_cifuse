@@ -1,0 +1,10 @@
+# Bitbucket Pipelines example. Run from the root of a CIFuse checkout.
+# Replace examples/build.log with your own job log.
+image: node:22
+
+pipelines:
+  default:
+    - step:
+        name: Analyze the sample log with CIFuse
+        script:
+          - npx --offline --yes --package=. cifuse scan - --format json < examples/build.log

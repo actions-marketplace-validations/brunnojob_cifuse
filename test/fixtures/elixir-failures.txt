@@ -1,0 +1,42 @@
+==> shop
+Compiling 3 files (.ex)
+
+== Compilation error in file lib/shop/cart.ex ==
+** (CompileError) lib/shop/cart.ex:12: undefined function discount/1 (expected Shop.Cart to define such a function or for it to be imported, but none are available)
+    (elixir 1.14.5) src/elixir_locals.erl:120: :elixir_locals."-ensure_no_undefined_local/3-lc$^0/1-0-"/2
+    (stdlib 5.1) lists.erl:1342: :lists.foldl/3
+
+== Compilation error in file lib/shop/order.ex ==
+** (SyntaxError) lib/shop/order.ex:7:12: unexpected token: )
+    (elixir 1.14.5) lib/kernel/parallel_compiler.ex:404: anonymous fn/5 in Kernel.ParallelCompiler.spawn_workers/8
+
+Running ExUnit with seed: 123456, max_cases: 8
+
+  1) test adds items (Shop.CartTest)
+     test/shop/cart_test.exs:12
+     Assertion with == failed
+     code:  assert Cart.total([1, 2]) == 4
+     left:  3
+     right: 4
+     stacktrace:
+       test/shop/cart_test.exs:13: (test)
+
+  2) doctest Shop.Cart.total/1 (1) (Shop.CartTest)
+     test/shop/cart_test.exs:3
+     Doctest failed
+     doctest:
+       iex> Shop.Cart.total([1])
+       2
+     stacktrace:
+       lib/shop/cart.ex:20: Shop.Cart (module)
+
+  3) test rejects bad input (Shop.OrderTest)
+     test/shop/order_test.exs:30
+     ** (ArgumentError) invalid quantity: -1
+     code: Order.new(-1)
+     stacktrace:
+       (shop 0.1.0) lib/shop/order.ex:9: Shop.Order.new/1
+       test/shop/order_test.exs:31: (test)
+
+Finished in 0.1 seconds (0.05s async, 0.06s sync)
+3 tests, 3 failures

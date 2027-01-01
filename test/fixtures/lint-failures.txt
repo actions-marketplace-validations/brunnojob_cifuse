@@ -1,0 +1,116 @@
+> shop@1.0.0 lint
+> eslint src
+
+/work/shop/src/cart.js
+  1:7   error    'taxRate' is assigned a value but never used  no-unused-vars
+  4:13  error    Expected '===' and instead saw '=='           eqeqeq
+  5:3   warning  Unexpected console statement                  no-console
+  6:10  error    'sum' is not defined                          no-undef
+
+/work/shop/src/price.js
+  1:10  error  'total' is defined but never used           no-unused-vars
+  3:9   error  'count' is assigned a value but never used  no-unused-vars
+  4:16  error  Expected '===' and instead saw '=='         eqeqeq
+
+/work/shop/src/shop.js
+  1:21  error  Parsing error: Unexpected token ;
+
+✖ 8 problems (7 errors, 1 warning)
+
+> shop@1.0.0 lint:ts
+> biome lint src
+
+src/load.ts:1:29 lint/suspicious/noExplicitAny ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected any. Specify a different type.
+
+  > 1 │ export const load = (input: any) => {
+      │                             ^^^
+    2 │   debugger;
+    3 │   return input.name!;
+
+  i any disables many type checking rules. Its use should be avoided.
+
+  i Replace any with a specific type. If the type is not known, use unknown and narrow it before using the value.
+
+
+src/list.ts:1:44 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Forbidden non-null assertion.
+
+  > 1 │ export const first = (items?: string[]) => items![0]!.trim();
+      │                                            ^^^^^^^^^^
+    2 │
+
+  i A non-null assertion tells TypeScript to ignore a possible null or undefined value. If the value is missing at runtime, the code fails with an error that the compiler could not catch.
+
+  i Check that the value is defined before using it, for example with an if statement or optional chaining, instead of asserting it.
+
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+
+    1   │ - export·const·first·=·(items?:·string[])·=>·items![0]!.trim();
+      1 │ + export·const·first·=·(items?:·string[])·=>·items![0]?.trim();
+    2 2 │
+
+
+src/list.ts:1:44 lint/style/noNonNullAssertion  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Forbidden non-null assertion.
+
+  > 1 │ export const first = (items?: string[]) => items![0]!.trim();
+      │                                            ^^^^^^
+    2 │
+
+  i A non-null assertion tells TypeScript to ignore a possible null or undefined value. If the value is missing at runtime, the code fails with an error that the compiler could not catch.
+
+  i Check that the value is defined before using it, for example with an if statement or optional chaining, instead of asserting it.
+
+  i Unsafe fix: Replace with optional chain operator ?. This operator includes runtime checks, so it is safer than the compile-only non-null assertion operator
+
+    1   │ - export·const·first·=·(items?:·string[])·=>·items![0]!.trim();
+      1 │ + export·const·first·=·(items?:·string[])·=>·items?.[0]!.trim();
+    2 2 │
+
+
+src/load.ts:2:3 lint/suspicious/noDebugger  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × This is an unexpected use of the debugger statement.
+
+    1 │ export const load = (input: any) => {
+  > 2 │   debugger;
+      │   ^^^^^^^^^
+    3 │   return input.name!;
+    4 │ };
+
+  i A debugger statement pauses the program when a debugger is open. It is meant for debugging only, and it should not be left in code that is shipped.
+
+  i Unsafe fix: Remove debugger statement
+
+    1 1 │   export const load = (input: any) => {
+    2   │ - ··debugger;
+    3 2 │     return input.name!;
+    4 3 │   };
+
+
+src/load.ts:3:10 lint/style/noNonNullAssertion ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Forbidden non-null assertion.
+
+    1 │ export const load = (input: any) => {
+    2 │   debugger;
+  > 3 │   return input.name!;
+      │          ^^^^^^^^^^^
+    4 │ };
+    5 │
+
+  i A non-null assertion tells TypeScript to ignore a possible null or undefined value. If the value is missing at runtime, the code fails with an error that the compiler could not catch.
+
+  i Check that the value is defined before using it, for example with an if statement or optional chaining, instead of asserting it.
+
+
+Checked 2 files in 9ms. No fixes applied.
+Found 4 errors.
+Found 1 warning.
+lint ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.

@@ -1,0 +1,132 @@
+$ ruff check shop
+invalid-syntax: Expected a parameter or the end of the parameter list
+ --> shop/broken.py:1:12
+  |
+1 | def broken(:
+  |            ^
+2 |     pass
+  |
+
+invalid-syntax: Expected `)`, found newline
+ --> shop/broken.py:1:13
+  |
+1 | def broken(:
+  |             ^
+2 |     pass
+  |
+
+F401 [*] `os` imported but unused
+ --> shop/cart.py:1:8
+  |
+1 | import os
+  |        ^^
+2 | import sys
+3 | from decimal import *
+  |
+help: Remove unused import: `os`
+  |
+  - import os
+1 | import sys
+  |
+
+F401 [*] `sys` imported but unused
+ --> shop/cart.py:2:8
+  |
+1 | import os
+2 | import sys
+  |        ^^^
+3 | from decimal import *
+  |
+help: Remove unused import: `sys`
+  |
+1 | import os
+  - import sys
+2 | from decimal import *
+  |
+
+F841 Local variable `tax_rate` is assigned to but never used
+ --> shop/cart.py:7:5
+  |
+6 | def total(items):
+7 |     tax_rate = 0.2
+  |     ^^^^^^^^
+8 |     l = [i for i in items if i != None]
+9 |     return sum(l) + missing_name
+  |
+help: Remove assignment to unused variable `tax_rate`
+  |
+6 | def total(items):
+  -     tax_rate = 0.2
+7 |     l = [i for i in items if i != None]
+  |
+note: This is an unsafe fix and may change runtime behavior
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> shop/price.py:1:1
+  |
+1 | import os
+  | ^^^^^^^^^
+2 |
+3 | def price(value):
+  |
+help: Organize imports
+  |
+2 |
+3 +
+4 | def price(value):
+  |
+
+F401 [*] `os` imported but unused
+ --> shop/price.py:1:8
+  |
+1 | import os
+  |        ^^
+2 |
+3 | def price(value):
+  |
+help: Remove unused import: `os`
+  |
+  - import os
+1 |
+  |
+
+F541 [*] f-string without any placeholders
+ --> shop/price.py:5:16
+  |
+3 | def price(value):
+4 |     try:
+5 |         return f"price"
+  |                ^^^^^^^^
+6 |     except:
+7 |         return None
+  |
+help: Remove extraneous `f` prefix
+  |
+4 |     try:
+  -         return f"price"
+5 +         return "price"
+6 |     except:
+  |
+
+E722 Do not use bare `except`
+ --> shop/price.py:6:5
+  |
+4 |     try:
+5 |         return f"price"
+6 |     except:
+  |     ^^^^^^
+7 |         return None
+  |
+
+F401 [*] `json` imported but unused
+ --> shop/tests/test cart.py:1:8
+  |
+1 | import json
+  |        ^^^^
+help: Remove unused import: `json`
+  |
+  - import json
+  |
+
+Found 10 errors.
+[*] 6 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`).

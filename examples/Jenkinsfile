@@ -1,0 +1,14 @@
+// Jenkins declarative pipeline example. Run from the root of a CIFuse checkout.
+// Replace examples/build.log with your own job log.
+pipeline {
+  agent {
+    docker { image 'node:22' }
+  }
+  stages {
+    stage('Analyze the sample log with CIFuse') {
+      steps {
+        sh 'npx --offline --yes --package=. cifuse scan - --format json < examples/build.log'
+      }
+    }
+  }
+}

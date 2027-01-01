@@ -1,0 +1,23 @@
+Running 2 tests using 1 worker
+  1) [chromium] › tests/cart.spec.ts:7:5 › checkout › submits order ───
+    TimeoutError: Waiting for checkout
+    Retry #1 ────────────────────────
+    TimeoutError: Waiting for checkout
+    Retry #2 ────────────────────────
+    Error: expect(locator).toBeVisible() failed
+    Expected: visible
+    Received: hidden
+  1 failed
+    [chromium] › tests/cart.spec.ts:7:5 › checkout › submits order
+Running:  payment.cy.js (1 of 1)
+  (Attempt 1 of 3) displays confirmation
+  (Attempt 2 of 3) displays confirmation
+  (Attempt 3 of 3) displays confirmation
+  0 passing
+  1 failing
+  1) payment
+       displays confirmation:
+     AssertionError: Timed out retrying after 4000ms: expected receipt to appear
+
+  (Results)
+Process completed with exit code 1.

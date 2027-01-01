@@ -1,0 +1,30 @@
+PHPUnit 11.5.0 by Sebastian Bergmann and contributors.
+
+There were 2 failures:
+
+1) Shop\Tests\CartTest::testTotal
+Failed asserting that 9 is identical to 10.
+
+/work/vendor/phpunit/phpunit/src/Framework/Assert.php:23
+tests/CartTest.php:41
+
+2) Shop\Tests\CartTest::testDiscount
+Failed asserting that false is true.
+
+tests/CartTest.php:52
+
+FAILURES!
+Tests: 2, Assertions: 2, Failures: 2.
+
+ ------ -------------------------------------------------
+  Line   src/Cart.php
+ ------ -------------------------------------------------
+  12     Call to an undefined method Cart::total().
+         🪪  method.notFound
+  28     Call to an undefined method Cart::total().
+ ------ -------------------------------------------------
+  Line   src/Order.php
+ ------ -------------------------------------------------
+  35     Call to an undefined method Cart::total().
+ ------ -------------------------------------------------
+ [ERROR] Found 3 errors

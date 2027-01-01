@@ -1,5 +1,59 @@
 # Changelog
 
+## Unreleased
+
+- Add Jenkins and Drone CI pipeline examples under `examples/` that run the local CLI on the sample log (#189).
+
+- Add `--fail-on-count N` to exit 1 only when there are N or more failure groups (#183).
+- Put the evidence of each error group in a collapsible `<details>` block with `--format markdown`, ready for a PR or issue comment (#140).
+- Group Ruff and Flake8 errors by rule with the affected files.
+- Add a Copy summary button to the Workbench that copies the Markdown report to the clipboard, with EN and PT-BR feedback (#146).
+- Tell a stopped job, a lost runner and an API rate limit apart from errors in the code (#137).
+- Detect Yarn (`YN0028`, `--frozen-lockfile`) and pnpm (`ERR_PNPM_NO_LOCKFILE`, `ERR_PNPM_PEER_DEP_ISSUES`) install/lockfile failures and provide package-manager-specific hints for npm, Yarn and pnpm (#86).
+- Group unresolved imports, syntax errors and missing exports from Vite, webpack and esbuild builds with their source file and position (#78).
+- Group Elixir `mix compile` errors (`CompileError`, `SyntaxError`, `TokenMissingError`) and ExUnit test failures with their file and line (#171).
+- Group RSpec test failures by spec file and RuboCop offenses by cop rule (#83).
+- Compare a baseline log with the current log in the Workbench, side by side, with New, Fixed and Unchanged badges and counts (#93).
+- Group Vitest and Jest failures by test, with file, line and assertion, instead of one finding per FAIL/Expected/stack line (#76).
+- Read Playwright failures from a configuration without projects, which have no `[project]` before the file.
+- Read Vitest and Jest failures that name a project before the file, and Jest tests in `__tests__` folders.
+- Add npm and TypeScript sample log presets to the offline Workbench (#91).
+
+- Group C# compiler errors by code and report failed `dotnet test` tests with their message and source file (#80).
+- Add `--quiet` to suppress empty Markdown reports (#90).
+- Add `--format csv` to export error groups as RFC 4180 CSV for spreadsheets (#88).
+- Group GCC and Clang compiler errors and linker errors by message and affected files (#81).
+- Read GitLab job logs with timestamps, so that they give the same groups as the plain output.
+- Do not count the pytest total as another failure when it includes subtests.
+- Resolve a folder import such as `./Button` to `Button/index.jsx`, also when its case is wrong.
+
+## 0.4.0
+
+- Add `--format sarif` to export error groups as SARIF 2.1.0 (#54).
+- Report each failing pytest test once, with its file, line and error, and group failures by exception type (#50).
+- Group Go compiler errors, failed tests and panics with their file, line, test name and package (#49).
+
+- Add an offline parser and demo catalog, color controls, and an output-file option.
+- Recognize Docker build and Kotlin/Gradle compiler failures and retain file-based router paths.
+- Add offline sample presets and share sanitized Workbench reports through a URL fragment.
+- Add Azure Pipelines, Bitbucket Pipelines and Buildkite examples.
+
+## 0.3.0
+
+- Add Node, pytest, Go and Cargo demo options, plus Maven diagnostics and improved Python and Node import messages.
+- Compare explicit pytest pass and fail outcomes across runs. Add compact baseline summaries and `--fail-on-new`.
+- Add grouped JUnit XML, Markdown clipboard output, and `--top` for compact CLI summaries.
+- Accept dropped log files in the Workbench and announce export state in English and Brazilian Portuguese.
+- Include GitLab CI and CircleCI offline log examples.
+- Remove terminal links, window titles and `tput` resets from logs before matching, not only colours (#56).
+- Filter the workbench report by tool (Node, Python, Go, Cargo, Maven) when a log mixes several (#31).
+- Add `--redact` to mask email addresses and temporary AWS key IDs in CLI output (#29).
+- Add `--format github` annotations and `--summary` for the job summary (#14).
+- Group Clippy errors by lint and report Rust panics with their message and source file (#25).
+- Group ESLint and Biome errors by lint rule with the affected files (#32).
+- Pin workflows, confine report files and bound GitHub requests. Log imports follow one approved HTTPS redirect without the token.
+- Omit raw evidence from exported reports, keep v1 baseline comparison and discard session state on Clear. Require fresh output files and an HTTPS origin for PR creation.
+
 ## 0.2.1 — 2026-11-18
 
 - Publishable Marketplace release with versioned installation and complete Action reference.

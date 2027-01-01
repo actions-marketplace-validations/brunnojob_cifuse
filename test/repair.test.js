@@ -14,6 +14,11 @@ test('repair planner only handles unique relative case mismatches with matching 
  assert.deepEqual(planRepairs(analyze([{name:'x',text:'ENOSPC'}]),files),[]);
  assert.deepEqual(planRepairs(report(),{...files,'src/utils.js':'export const n=3;'}),[]);
 });
+test('repair planner corrects the case of a folder import with an index.jsx',()=>{
+ const log=analyze([{name:'ci.log',text:"Error: Cannot find module './button' imported from src/App.jsx:1:20"}]);
+ const files={'src/App.jsx':"import Button from './button';\n",'src/Button/index.jsx':'export default ()=>null;'};
+ assert.equal(planRepairs(log,files)[0].after,"import Button from './Button';\n");
+});
 async function fixture(fn){const root=await mkdtemp(join(tmpdir(),'cifuse-test-'));try{
  git(root,['init','-b','main']);git(root,['config','user.name','Test']);git(root,['config','user.email','test@example.com']);await mkdir(join(root,'src'));await writeFile(join(root,'package.json'),'{"type":"module"}');await writeFile(join(root,'src/main.js'),"import {n} from './utils.js';\nif(n!==1)throw Error('bad');\n");await writeFile(join(root,'src/Utils.js'),'export const n=1;\n');git(root,['add','.']);git(root,['commit','-m','fixture']);await fn(root);
 }finally{await rm(root,{recursive:true,force:true});}}

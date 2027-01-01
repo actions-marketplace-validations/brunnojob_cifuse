@@ -1,0 +1,24 @@
+[ 10%] Building CXX object CMakeFiles/shop.dir/src/cart.cpp.o
+In file included from /home/runner/work/shop/shop/src/cart.cpp:1:
+/home/runner/work/shop/shop/include/cart.h:4:10: fatal error: fmt/core.h: No such file or directory
+    4 | #include <fmt/core.h>
+      |          ^~~~~~~~~~~~
+compilation terminated.
+gmake[2]: *** [CMakeFiles/shop.dir/build.make:76: CMakeFiles/shop.dir/src/cart.cpp.o] Error 1
+[ 20%] Building CXX object CMakeFiles/shop.dir/src/order.cpp.o
+/home/runner/work/shop/shop/src/order.cpp:2:10: fatal error: fmt/core.h: No such file or directory
+    2 | #include <fmt/core.h>
+      |          ^~~~~~~~~~~~
+compilation terminated.
+src/total.cpp: In function 'int total()':
+src/total.cpp:8:12: error: 'price' was not declared in this scope
+    8 |     return price;
+      |            ^~~~~
+src/total.cpp:6:9: warning: unused variable 'tax' [-Wunused-variable]
+src/total.cpp:7:3: note: suggested alternative: 'prices'
+[ 90%] Linking CXX executable shop
+/usr/bin/ld: CMakeFiles/shop.dir/src/main.cpp.o: in function `main':
+main.cpp:(.text+0x9): undefined reference to `discount(int)'
+/usr/bin/ld: main.cpp:(.text+0x21): undefined reference to `discount(int)'
+/usr/bin/ld: cannot find -lpayments: No such file or directory
+collect2: error: ld returned 1 exit status

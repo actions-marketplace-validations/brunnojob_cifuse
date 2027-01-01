@@ -1,0 +1,129 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /work/shop
+configfile: pytest.ini
+collecting ... collected 7 items
+
+tests/test_cart.py::test_many[1] FAILED                                 [ 14%]
+tests/test_cart.py::test_many[2] FAILED                                 [ 28%]
+tests/test_cart.py::TestCart::test_total FAILED                         [ 42%]
+tests/test_cart.py::TestCart::test_empty FAILED                         [ 57%]
+tests/test_cart.py::test_reserve FAILED                                 [ 71%]
+tests/test_cart.py::test_stock ERROR                                    [ 85%]
+tests/test_cart.py::test_log FAILED                                     [100%]
+
+==================================== ERRORS ====================================
+_________________________ ERROR at setup of test_stock _________________________
+
+    @pytest.fixture
+    def stock():
+>       raise ConnectionError("no stock service")
+E       ConnectionError: no stock service
+
+tests/test_cart.py:7: ConnectionError
+=================================== FAILURES ===================================
+_________________________________ test_many[1] _________________________________
+
+count = 1
+
+    @pytest.mark.parametrize("count", [1, 2])
+    def test_many(count):
+>       assert count > 5
+E       assert 1 > 5
+
+tests/test_cart.py:12: AssertionError
+_________________________________ test_many[2] _________________________________
+
+count = 2
+
+    @pytest.mark.parametrize("count", [1, 2])
+    def test_many(count):
+>       assert count > 5
+E       assert 2 > 5
+
+tests/test_cart.py:12: AssertionError
+_____________________________ TestCart.test_total ______________________________
+
+self = <test_cart.TestCart object at 0x7e1c7d403350>
+
+    def test_total(self):
+>       assert price({"total": 4, "count": 2}) == 3, "wrong price"
+E       AssertionError: wrong price
+E       assert 2.0 == 3
+E        +  where 2.0 = price({'total': 4, 'count': 2})
+
+tests/test_cart.py:17: AssertionError
+_____________________________ TestCart.test_empty ______________________________
+
+self = <test_cart.TestCart object at 0x7e1c7d403650>
+
+    def test_empty(self):
+>       price({"total": 4})
+
+tests/test_cart.py:20:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cart = {'total': 4}
+
+    def price(cart):
+>       return cart["total"] / cart["count"]
+                               ^^^^^^^^^^^^^
+E       KeyError: 'count'
+
+shop.py:2: KeyError
+_________________________________ test_reserve _________________________________
+
+    def test_reserve():
+        try:
+>           price({"total": 4})
+
+tests/test_cart.py:25:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cart = {'total': 4}
+
+    def price(cart):
+>       return cart["total"] / cart["count"]
+                               ^^^^^^^^^^^^^
+E       KeyError: 'count'
+
+shop.py:2: KeyError
+
+During handling of the above exception, another exception occurred:
+
+    def test_reserve():
+        try:
+            price({"total": 4})
+        except KeyError as error:
+>           reserve(2)
+
+tests/test_cart.py:27:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+n = 2
+
+    def reserve(n):
+>       raise StockError(f"only {n} left\nplease order more")
+E       shop.StockError: only 2 left
+E       please order more
+
+shop.py:8: StockError
+___________________________________ test_log ___________________________________
+
+    def test_log():
+        print("fatal: printed by the test")
+>       assert False
+E       assert False
+
+tests/test_cart.py:36: AssertionError
+----------------------------- Captured stdout call -----------------------------
+fatal: printed by the test
+=========================== short test summary info ============================
+FAILED tests/test_cart.py::test_many[1] - assert 1 > 5
+FAILED tests/test_cart.py::test_many[2] - assert 2 > 5
+FAILED tests/test_cart.py::TestCart::test_total - AssertionError: wrong price
+FAILED tests/test_cart.py::TestCart::test_empty - KeyError: 'count'
+FAILED tests/test_cart.py::test_reserve - shop.StockError: only 2 left
+FAILED tests/test_cart.py::test_log - assert False
+ERROR tests/test_cart.py::test_stock - ConnectionError: no stock service
+========================== 6 failed, 1 error in 0.04s ==========================

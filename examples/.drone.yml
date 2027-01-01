@@ -1,0 +1,11 @@
+# Drone CI pipeline example. Run from the root of a CIFuse checkout.
+# Replace examples/build.log with your own job log.
+kind: pipeline
+type: docker
+name: cifuse
+
+steps:
+  - name: Analyze the sample log with CIFuse
+    image: node:22
+    commands:
+      - npx --offline --yes --package=. cifuse scan - --format json < examples/build.log

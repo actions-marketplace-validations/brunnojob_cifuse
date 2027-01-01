@@ -1,0 +1,7 @@
+#4 [builder 1/4] FROM docker.io/library/node:22
+#4 DONE 0.4s
+#7 [builder 3/4] RUN npm ci
+#8 [runtime 2/3] COPY dist /app
+#7 0.27 npm ERR! code ERESOLVE
+#8 ERROR: failed to calculate checksum of ref abc: "/dist": not found
+#7 ERROR: process "/bin/sh -c npm ci" did not complete successfully: exit code: 1

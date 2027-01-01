@@ -7,9 +7,27 @@ test('extracts TS, compiler and Python paths but rejects traversal and absolute 
  assert.deepEqual(sourceLocations('src/a.ts(12,7): error TS2322\nsrc/b.c:4:2: error\nFile "app/main.py", line 8').map(x=>[x.path,x.line,x.column]),[['src/a.ts',12,7],['src/b.c',4,2],['app/main.py',8,null]]);
  assert.deepEqual(sourceLocations('../secret.js:4:2\n/etc/secret.js:4\nC:\\secret.js:4'),[]);
 });
+test('reads the route segments of file-based routers as part of the path', () => {
+  const paths = [
+    'src/app/[slug]/page.tsx', 'src/app/docs/[[...slug]]/page.tsx', 'src/app/(shop)/cart/page.tsx',
+    'src/app/feed/(..)photo/[id]/page.tsx', 'src/pages/[id].test.tsx', 'src/routes/+page.ts',
+    'src/routes/[page=integer]/+page.server.ts', 'app/routes/$id.tsx'
+  ];
+  for (const path of paths) {
+    const report = enrich(scan(`${path}(2,7): error TS2322: bad`), {[path]: 'let a;\nlet b;\n'});
+    assert.deepEqual(report.errorGroups[0].files.map(file => [file.kind, file.path]), [['source', path]]);
+    assert.deepEqual(report.findings[0].codeLocations.map(l => [l.path, l.line, l.column, l.verified]), [[path, 2, 7, true]]);
+    assert.deepEqual(sourceLocations(`${path}:2:7 - error TS2322: bad`).map(l => l.path), [path]);
+  }
+});
+test('brackets and signs outside a route segment do not join a path', () => {
+  const paths = text => sourceLocations(text).map(l => l.path);
+  assert.deepEqual(paths('at run (src/a.ts:3:4)\n[src/b.ts:5:6]\n[web]src/c.ts:7:8\n+src/d.ts:9:1'), ['src/a.ts', 'src/b.ts', 'src/c.ts', 'src/d.ts']);
+  assert.deepEqual(paths('/work/app/[slug]/page.tsx:4:2\n/work/routes/+page.ts:4:2\n../app/[slug]/page.tsx:4:2'), []);
+});
 test('verifies source snippets, commit links and separate log evidence',()=>{
  const report=enrich(scan('src/a.ts(2,1): error TS2322: bad'),{'src/a.ts':'const a=1;\nconst b: number="bad";\n','package.json':'{"packageManager":"pnpm@10","engines":{"node":">=22"}}'},{repository:'owner/repo',commit:'a'.repeat(40)});
- const f=report.findings[0];assert.equal(f.locations[0].file,'build.log');assert.equal(f.locations[0].line,1);assert.equal(f.codeLocations[0].path,'src/a.ts');assert.equal(f.codeLocations[0].line,2);assert.equal(f.codeLocations[0].verified,true);assert.match(f.codeLocations[0].url,/#L2$/);assert.equal(report.context.packageManager,'pnpm@10');assert.match(markdown(report),/const b/);
+ const f=report.findings[0];assert.equal(f.locations[0].file,'build.log');assert.equal(f.locations[0].line,1);assert.equal(f.codeLocations[0].path,'src/a.ts');assert.equal(f.codeLocations[0].line,2);assert.equal(f.codeLocations[0].verified,true);assert.match(f.codeLocations[0].url,/#L2$/);assert.equal(report.context.packageManager,'pnpm@10');assert.doesNotMatch(markdown(report),/const b/);
 });
 test('missing source or invalid line never becomes a verified link',()=>{
  const r=enrich(scan('src/a.ts:99: error TS2322: bad'),{'src/a.ts':'a'},{repository:'a/b',commit:'a'.repeat(40)});assert.equal(r.findings[0].codeLocations[0].verified,false);assert.equal(r.findings[0].codeLocations[0].url,null);
@@ -60,4 +78,42 @@ test('inspects source imports and declared dependencies using supplied code',()=
  assert.equal(r.findings[0].codeDiagnostics[0].status,'case-mismatch');assert.deepEqual(r.findings[0].codeDiagnostics[0].candidates,['src/Utils.js']);
  const dependency=enrich(scan("Cannot find module 'react/jsx-runtime'"),{'package.json':'{"dependencies":{"react":"^19.0.0"}}'}).findings[0].dependency;
  assert.deepEqual(dependency,{name:'react',declared:true,version:'^19.0.0'});
+});
+
+test('resolves a folder import to its index.jsx', () => {
+  const log = scan("Error: Cannot find module './Missing' imported from src/App.jsx:1:21");
+  const files = {
+    'src/App.jsx': "import Missing from './Missing';\nimport Button from './Button';\n",
+    'src/Button/index.jsx': 'export default () => null;'
+  };
+  assert.deepEqual(enrich(log, files).findings[0].codeDiagnostics.map(d => d.specifier), ['./Missing']);
+
+  const wrongCase = enrich(scan("Error: Cannot find module './button' imported from src/App.jsx:1:20"), {
+    'src/App.jsx': "import Button from './button';\n",
+    'src/Button/index.jsx': 'export default () => null;'
+  });
+  assert.equal(wrongCase.findings[0].codeDiagnostics[0].status, 'case-mismatch');
+  assert.deepEqual(wrongCase.findings[0].codeDiagnostics[0].candidates, ['src/Button/index.jsx']);
+  assert.equal(wrongCase.findings[0].diagnosis.rootCause.kind, 'relative-import-case');
+});
+
+test('recognizes relative-import-case with Node error-code and location prefixes', () => {
+  const files = {
+    'src/index.ts': "import { value } from './Helper';\nexport { value };",
+    'src/helper.ts': 'export const value = 1;'
+  };
+  for (const log of [
+    "Error: Cannot find module './Helper' imported from src/index.ts:1:23",
+    "Error [ERR_MODULE_NOT_FOUND]: Cannot find module './Helper' imported from src/index.ts:1:23",
+    "src/index.ts:1:23: Error: Cannot find module './Helper'"
+  ]) {
+    const report = enrich(scan(log), files);
+    const finding = report.findings[0];
+    assert.equal(finding.codeLocations[0].verified, true);
+    assert.equal(finding.codeDiagnostics[0].status, 'case-mismatch');
+    assert.equal(finding.diagnosis.rootCause.kind, 'relative-import-case');
+    assert.equal(report.investigation.confidence, 'strong-pattern');
+  }
+  const wrapped = enrich(scan("Wrapper: Cannot find module './Helper' imported from src/index.ts:1:23"), files);
+  assert.equal(wrapped.findings[0].diagnosis.rootCause, undefined);
 });

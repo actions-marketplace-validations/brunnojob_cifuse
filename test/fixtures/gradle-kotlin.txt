@@ -1,0 +1,7 @@
+> Task :shared:compileKotlin
+e: file:///home/runner/work/demo/shared/src/main/kotlin/cart/Cart.kt:12:7 Unresolved reference 'quantity'.
+e: file:///home/runner/work/demo/shared/src/main/kotlin/cart/Cart.kt:12:7 Unresolved reference 'quantity'.
+> Task :shared:compileKotlin FAILED
+> Task :app:compileDebugKotlin
+e: app/src/main/kotlin/CartView.kt: (8, 3): Unresolved reference 'quantity'.
+> Task :app:compileDebugKotlin FAILED

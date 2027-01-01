@@ -1,0 +1,6 @@
+#7 [builder 2/3] COPY package*.json ./
+#7 ERROR: failed to solve: failed to compute cache key: "/package-lock.json": not found
+COPY failed: file not found in build context or excluded by .dockerignore: stat package.json: file does not exist
+#8 [runtime 1/2] RUN npm ci
+#8 ERROR: process "/bin/sh -c npm ci" did not complete successfully: exit code: 137
+ERROR: write /var/lib/docker/tmp/buildkit-mount123: no space left on device

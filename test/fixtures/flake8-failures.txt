@@ -1,0 +1,53 @@
+$ flake8 --show-source --statistics --count shop
+shop/broken.py:1:13: E999 SyntaxError: invalid syntax
+shop/cart.py:1:1: F401 'os' imported but unused
+import os
+^
+shop/cart.py:2:1: F401 'sys' imported but unused
+import sys
+^
+shop/cart.py:3:1: F403 'from decimal import *' used; unable to detect undefined names
+from decimal import *
+^
+shop/cart.py:7:5: F841 local variable 'tax_rate' is assigned to but never used
+    tax_rate = 0.2
+    ^
+shop/cart.py:8:5: E741 ambiguous variable name 'l'
+    l = [i for i in items if i != None]
+    ^
+shop/cart.py:8:32: E711 comparison to None should be 'if cond is not None:'
+    l = [i for i in items if i != None]
+                               ^
+shop/cart.py:9:21: F405 'missing_name' may be undefined, or defined from star imports: decimal
+    return sum(l) + missing_name
+                    ^
+shop/cart.py:12:80: E501 line too long (123 > 79 characters)
+def describe(item): return "a very long line that goes on and on past the limit of the line length for flake8 " + str(item)
+                                                                               ^
+shop/price.py:1:1: F401 'os' imported but unused
+import os
+^
+shop/price.py:3:1: E302 expected 2 blank lines, found 1
+def price(value):
+^
+shop/price.py:5:16: F541 f-string is missing placeholders
+        return f"price"
+               ^
+shop/price.py:6:5: E722 do not use bare 'except'
+    except:
+    ^
+shop/tests/test cart.py:1:1: F401 'json' imported but unused
+import json
+^
+1     E302 expected 2 blank lines, found 1
+1     E501 line too long (123 > 79 characters)
+1     E711 comparison to None should be 'if cond is not None:'
+1     E722 do not use bare 'except'
+1     E741 ambiguous variable name 'l'
+1     E999 SyntaxError: invalid syntax
+4     F401 'os' imported but unused
+1     F403 'from decimal import *' used; unable to detect undefined names
+1     F405 'missing_name' may be undefined, or defined from star imports: decimal
+1     F541 f-string is missing placeholders
+1     F841 local variable 'tax_rate' is assigned to but never used
+14

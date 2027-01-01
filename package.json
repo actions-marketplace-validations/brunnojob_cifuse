@@ -1,6 +1,6 @@
 {
-  "name": "@brunnojob/cifuse",
-  "version": "0.2.1",
+  "name": "cifuse",
+  "version": "0.4.0",
   "description": "Turn CI logs into deduplicated, evidence-linked failure reports. Offline CLI, GitHub Action and browser workbench.",
   "type": "module",
   "bin": {
@@ -21,10 +21,14 @@
     "type": "git",
     "url": "https://github.com/brunnojob/cifuse.git"
   },
+  "homepage": "https://github.com/brunnojob/cifuse#readme",
+  "bugs": "https://github.com/brunnojob/cifuse/issues",
   "files": [
-    "src",
-    "bin",
-    "examples"
+    "src/*.js",
+    "!src/action.js",
+    "bin/cifuse.js",
+    "examples/build.log",
+    "examples/demos/*.txt"
   ],
   "keywords": [
     "ci",

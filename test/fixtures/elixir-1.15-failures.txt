@@ -1,0 +1,41 @@
+==> shop
+Compiling 4 files (.ex)
+error: undefined variable "discount"
+  │
+8 │     total - discount
+  │             ^^^^^^^^
+  │
+  └─ lib/shop/cart.ex:8:13: Shop.Cart.total/1
+
+== Compilation error in file lib/shop/cart.ex ==
+** (CompileError) lib/shop/cart.ex: cannot compile file (errors have been logged)
+    (elixir 1.15.7) lib/kernel/parallel_compiler.ex:428: anonymous fn/5 in Kernel.ParallelCompiler.spawn_workers/8
+
+** (SyntaxError) invalid syntax found on lib/shop/order.ex:7:12:
+    error: unexpected token: )
+    │
+  7 │   foo())
+    │      ^
+    │
+    └─ lib/shop/order.ex:7:12
+    (elixir 1.15.7) lib/code.ex:404: Code.require_file/2
+
+** (TokenMissingError) token missing on lib/shop/item.ex:30:1:
+    error: missing terminator: end (for "do" starting at line 1)
+    │
+  1 │ defmodule Shop.Item do
+    │                     └ unclosed "do"
+ 30 │
+    │ └ missing closing "end" for "do"
+    │
+    └─ lib/shop/item.ex:30:1
+
+** (MismatchedDelimiterError) mismatched delimiter found on lib/shop/tax.ex:5:3:
+    error: unexpected token: ]
+    │
+  4 │   [1, 2
+    │   └ unclosed delimiter
+  5 │   ]
+    │   └ mismatched closing delimiter (expected ")")
+    │
+    └─ lib/shop/tax.ex:5:3

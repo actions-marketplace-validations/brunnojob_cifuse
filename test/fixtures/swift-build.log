@@ -1,0 +1,4 @@
+Building for debugging...
+/home/runner/work/app/Sources/App/main.swift:12:5: error: cannot find 'userName' in scope
+/home/runner/work/app/Sources/App/Helper.swift:28:9: error: missing return in instance method expected to return 'String'
+** BUILD FAILED **

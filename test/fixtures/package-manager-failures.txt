@@ -1,0 +1,36 @@
+$ npm install
+npm warn deprecated inflight@1.0.6: This module is not supported
+npm error code ERESOLVE
+npm error ERESOLVE unable to resolve dependency tree
+npm error
+npm error While resolving: shop-web@1.0.0
+npm error Found: react@19.0.0
+npm error node_modules/react
+npm error   react@"^19.0.0" from the root project
+npm error Could not resolve dependency:
+npm error peer react@"^18.0.0" from legacy-ui@2.1.0
+
+$ npm ci
+npm error `npm ci` can only install packages when your package.json and package-lock.json or npm-shrinkwrap.json are in sync. Please update your lock file with `npm install` before continuing.
+npm error Invalid: lock file's lodash@4.17.20 does not satisfy lodash@4.17.21
+
+$ pnpm install --frozen-lockfile
+Scope: all 3 workspace projects
+Progress: resolved 142, reused 140, downloaded 2, added 0
+ ERR_PNPM_OUTDATED_LOCKFILE  Cannot install with "frozen-lockfile" because pnpm-lock.yaml is not up to date with <ROOT>/package.json
+ ERR_PNPM_NO_LOCKFILE  Cannot install with "frozen-lockfile" because pnpm-lock.yaml is absent
+ ERR_PNPM_PEER_DEP_ISSUES  Unmet peer dependencies
+
+$ yarn install --immutable
+➤ YN0000: · Yarn 4.5.0
+➤ YN0000: ┌ Resolution step
+➤ YN0002: │ shop-web@workspace:. doesn't provide react (p12345), requested by legacy-ui
+➤ YN0028: │ The lockfile would have been modified by this install, which is explicitly forbidden.
+➤ YN0000: └ Completed in 1s 240ms
+➤ YN0000: · Failed with errors in 1s 260ms
+
+$ yarn install --frozen-lockfile
+yarn install v1.22.22
+[1/4] Resolving packages...
+error Your lockfile needs to be updated, but yarn was run with `--frozen-lockfile`.
+info Visit https://yarnpkg.com/en/docs/cli/install for documentation about this command.

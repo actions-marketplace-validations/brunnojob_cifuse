@@ -1,0 +1,8 @@
+# Buildkite pipeline example. Run from the root of a CIFuse checkout.
+# Replace examples/build.log with your own job log.
+steps:
+  - label: Analyze the sample log with CIFuse
+    command: npx --offline --yes --package=. cifuse scan - --format json < examples/build.log
+    plugins:
+      - docker#v5.11.0:
+          image: node:22

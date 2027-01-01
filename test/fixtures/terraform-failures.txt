@@ -1,0 +1,31 @@
+$ terraform plan
+╷
+│ Error: Invalid value for input variable
+│
+│   on infra/main.tf line 12, in module "edge":
+│   12:   count = local.copies
+│
+│ Expected a number.
+╵
+$ terraform apply
+╷
+│ Error: creating example bucket: provider returned 409
+│
+│   with module.store.example_bucket.logs[0],
+│   on modules/store/main.tf line 7, in resource "example_bucket" "logs":
+│    7: resource "example_bucket" "logs" {
+╵
+╷
+│ Error: creating example bucket: provider returned 409
+│
+│   with module.store.example_bucket.logs[0],
+│   on modules/store/main.tf line 7, in resource "example_bucket" "logs":
+│    7: resource "example_bucket" "logs" {
+╵
+╷
+│ Error: creating example bucket: provider returned 409
+│
+│   with module.store.example_bucket.logs[1],
+│   on modules/store/main.tf line 7, in resource "example_bucket" "logs":
+│    7: resource "example_bucket" "logs" {
+╵

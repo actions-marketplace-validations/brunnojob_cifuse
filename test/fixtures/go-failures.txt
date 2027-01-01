@@ -1,0 +1,35 @@
+# example.com/demo/cart
+cart/cart.go:6:10: undefined: Discount
+cart/cart.go:8:6: declared and not used: unused
+cart/cart.go:9:9: cannot use "sum" (untyped string constant) as int value in return statement
+FAIL	example.com/demo/app [build failed]
+FAIL	example.com/demo/cart [build failed]
+--- FAIL: TestRound (0.00s)
+    --- FAIL: TestRound/up (0.00s)
+        price_test.go:12: Round(5) = 5, want 10
+    --- FAIL: TestRound/down (0.00s)
+        price_test.go:12: Round(4) = 4, want 10
+--- FAIL: TestZero (0.00s)
+    price_test.go:20: want 0
+FAIL
+FAIL	example.com/demo/price	0.988s
+--- FAIL: TestAt (0.00s)
+panic: runtime error: index out of range [5] with length 0 [recovered, repanicked]
+
+goroutine 7 [running]:
+testing.tRunner.func1.2({0x7ff7410973f0, 0x245f902c6258})
+	/opt/hostedtoolcache/go/1.27.3/x64/src/testing/testing.go:2125 +0x239
+testing.tRunner.func1()
+	/opt/hostedtoolcache/go/1.27.3/x64/src/testing/testing.go:2128 +0x329
+panic({0x7ff7410973f0?, 0x245f902c6258?})
+	/opt/hostedtoolcache/go/1.27.3/x64/src/runtime/panic.go:859 +0x125
+example.com/demo/queue.(*Queue).At(...)
+	/home/runner/work/demo/demo/queue/queue.go:5
+example.com/demo/queue.TestAt(0x245f902b0400?)
+	/home/runner/work/demo/demo/queue/queue_test.go:7 +0xa
+testing.tRunner(0x245f902b0400, 0x7ff7410a2d10)
+	/opt/hostedtoolcache/go/1.27.3/x64/src/testing/testing.go:2195 +0xc3
+created by testing.(*T).Run in goroutine 1
+	/opt/hostedtoolcache/go/1.27.3/x64/src/testing/testing.go:2260 +0x4b4
+FAIL	example.com/demo/queue	0.905s
+FAIL

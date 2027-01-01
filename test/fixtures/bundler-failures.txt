@@ -1,0 +1,83 @@
+$ node build.mjs
+✘ [ERROR] Could not resolve "src/none.js"
+
+✘ [ERROR] Undefined variable. [plugin demo-sass]
+
+    src/style.css:1:3:
+      1 │ .a{color:$x}
+        ╵    ^
+
+✘ [ERROR] Could not resolve "demo-money"
+
+    src/main.js:2:21:
+      2 │ import {format} from 'demo-money';
+        ╵                      ~~~~~~~~~~~~
+
+Error: Build failed with 3 errors:
+error: Could not resolve "src/none.js"
+src/main.js:2:21: ERROR: Could not resolve "demo-money"
+src/style.css:1:3: ERROR: [plugin: demo-sass] Undefined variable.
+    at failureErrorWithLog (/home/runner/work/shop/shop/node_modules/esbuild/lib/main.js:1752:15)
+$ webpack
+ERROR[ERR_WEBPACK_MODULE_BUILD] in ./src/bad.css (./src/bad.css.webpack[javascript/auto]!=!./node_modules/css-loader/dist/cjs.js!./src/bad.css)
+Module build failed (from ./node_modules/css-loader/dist/cjs.js):
+
+SyntaxError
+
+(2:1) /home/runner/work/shop/shop/src/bad.css Unclosed block
+
+ERROR[ERR_WEBPACK_MODULE_NOT_FOUND] in ./src/style.css (./node_modules/css-loader/dist/cjs.js!./src/style.css) 5:36-74
+Module not found: Error: Can't resolve './none.png' in '/home/runner/work/shop/shop/src'
+ @ ./src/index.js 1:0-21
+
+ERROR[ERR_WEBPACK_MODULE_EXECUTION] in ./src/style.css
+Module build failed (from ./node_modules/mini-css-extract-plugin/dist/loader.js):
+ModuleExecutionError: Execution of module code from module graph (./src/style.css.webpack[javascript/auto]!=!./node_modules/css-loader/dist/cjs.js!./src/style.css) failed: Cannot find module './none.png'
+ @ ./src/index.js 1:0-21
+
+ERROR in ./src/syntax.js 3:12
+Module parse failed: Unexpected token (3:12)
+You may need an appropriate loader to handle this file type, currently no loaders are configured to process this file. See https://webpack.js.org/concepts#loaders
+>   return x +;
+
+webpack 5.114.5 compiled with 4 errors in 606 ms
+$ vite build
+✗ Build failed in 303ms
+error during build:
+[vite]: Rollup failed to resolve import "demo-money" from "/home/runner/work/shop/shop/src/main.js".
+This is most likely unintended because it can break your application at runtime.
+$ vite build
+✗ Build failed in 596ms
+error during build:
+[vite:vue] [vue/compiler-sfc] Unexpected token (3:18)
+
+/home/runner/work/shop/shop/src/Bad.vue
+1  |  <script setup>
+2  |  const total = 1;
+3  |  const x = (total +;
+   |                    ^
+4  |  const a = 1;
+5  |  const b = 2;
+file: /home/runner/work/shop/shop/src/Bad.vue:3:18
+$ vite build
+✗ Build failed in 328ms
+error during build:
+  Build failed with 3 errors:
+
+  [UNRESOLVED_IMPORT] Could not resolve './totals' in src/cart.js
+     ╭─[ src/cart.js:1:21 ]
+     │
+   1 │ import {total} from './totals';
+     │                     ─────┬────
+     │                          ╰────── Module not found.
+  ───╯
+
+  [PARSE_ERROR] Unexpected token
+     ╭─[ src/syntax.js:3:13 ]
+  ───╯
+
+  [plugin vite:css] /home/runner/work/shop/shop/src/style.css:2:0
+  CssSyntaxError: [postcss] /home/runner/work/shop/shop/src/style.css:2:1: Unclosed block
+      at Input.error (/home/runner/work/shop/shop/node_modules/postcss/lib/input.js:135:16)
+    errors: [Getter/Setter]
+  }

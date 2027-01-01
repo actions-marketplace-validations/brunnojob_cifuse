@@ -1,6 +1,6 @@
 # Architecture
 
-`src/rules.js` contains ordered patterns and English/Portuguese messages. `src/engine.js` validates bounded input, strips ANSI sequences, redacts common secrets, classifies individual lines, groups signatures, compares a baseline, and serializes Markdown. It has no Node-specific imports.
+`src/rules.js` contains ordered patterns and English/Portuguese messages. `src/engine.js` validates bounded input, strips terminal codes (colours, links, titles), redacts common secrets, classifies individual lines, groups signatures, compares a baseline, and serializes Markdown. It has no Node-specific imports.
 
 Browser and Markdown reports show code groups, with rule categories used when a line has no recognized code. Inside each group, diagnostics are organized by the reported source file or the log file that supplied the line. JSON `errorGroups` exposes that hierarchy with occurrence counts and references to the flat `findings` by signature. Each reference carries its first log location and indexes into the retained locations of that finding. `schemaVersion`, flat `findings`, `summary.groups` and the Action `groups` output retain their signature-based meanings. Baselines only require the existing flat signatures.
 

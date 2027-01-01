@@ -1,0 +1,14 @@
+# Azure Pipelines example. Run from the root of a CIFuse checkout.
+# Replace examples/build.log with your own job log.
+trigger: none
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '22.x'
+    displayName: Use Node.js 22
+  - script: npx --offline --yes --package=. cifuse scan - --format json < examples/build.log
+    displayName: Analyze the sample log with CIFuse

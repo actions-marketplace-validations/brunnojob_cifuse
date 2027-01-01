@@ -1,0 +1,21 @@
+$ terraform apply
+╷
+│ Error: Error acquiring the state lock
+│
+│ Error message: ConditionalCheckFailedException: The conditional request failed
+│ Lock Info:
+│   ID:       12345678-aaaa-bbbb-cccc-1234567890ab
+│   Path:     example/terraform.tfstate
+│   Who:      ci@example
+╵
+╷
+│ Error: Could not load plugin
+│
+│ Failed to install provider: registry.terraform.io/hashicorp/aws
+╵
+╷
+│ Error: InvalidProvider: provider registry.terraform.io/hashicorp/example not found
+╵
+╷
+│ Error: error configuring provider: ExpiredToken: The security token included in the request is expired
+╵

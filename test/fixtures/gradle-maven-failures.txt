@@ -1,0 +1,8 @@
+> Task :app:compileJava FAILED
+FAILURE: Build failed with an exception.
+* What went wrong:
+Could not resolve all dependencies for configuration ':app:compileClasspath'.
+> Could not resolve com.example:missing:1.2.3.
+   > Could not find com.example:missing:1.2.3.
+Caused by: java.lang.UnsupportedClassVersionError: com/example/App has been compiled by a more recent version of the Java Runtime (class file version 61.0), this version of the Java Runtime only recognizes class file versions up to 55.0
+BUILD FAILED in 12s
